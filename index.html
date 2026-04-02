@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Profidepot Configurator</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="hero">
+        <div>
+          <p class="eyebrow">Profidepot Configurator</p>
+          <h1>Web-App auf Basis der hinterlegten Excel-Logik</h1>
+          <p class="hero-copy">
+            Mandantendaten erfassen, Allokationen automatisch verteilen,
+            Investment-Portfolios pruefen und die Depotzusammensetzung direkt
+            auswerten.
+          </p>
+        </div>
+        <div class="hero-actions">
+          <button id="resetDefaultsBtn" class="ghost-button" type="button">
+            Auf Excel-Defaults zuruecksetzen
+          </button>
+          <button id="clearStorageBtn" class="ghost-button" type="button">
+            Lokale Speicherung loeschen
+          </button>
+        </div>
+      </header>
+
+      <section class="panel summary-grid" id="topSummary"></section>
+
+      <nav class="tab-bar" aria-label="Navigation">
+        <button class="tab-button active" data-tab="mandant" type="button">
+          Mandant
+        </button>
+        <button class="tab-button" data-tab="allokation" type="button">
+          Allokation
+        </button>
+        <button class="tab-button" data-tab="investment" type="button">
+          Reines Investment
+        </button>
+        <button class="tab-button" data-tab="depot" type="button">
+          Depotzusammensetzung
+        </button>
+      </nav>
+
+      <main>
+        <section class="tab-panel active" id="tab-mandant">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <p class="section-label">Mandantendaten</p>
+                <h2>Grunddaten und Anlageparameter</h2>
+              </div>
+              <span class="pill" id="modePill"></span>
+            </div>
+
+            <div class="form-grid two-col">
+              <label>
+                <span>Name</span>
+                <input id="clientName" type="text" />
+              </label>
+              <label>
+                <span>Alter</span>
+                <input id="clientAge" type="number" min="0" />
+              </label>
+              <label>
+                <span>Familienstand</span>
+                <input id="clientFamilyStatus" type="text" />
+              </label>
+              <label>
+                <span>Beruf</span>
+                <input id="clientOccupation" type="text" />
+              </label>
+              <label>
+                <span>Monatliche Sparrate</span>
+                <input id="monthlyRate" type="number" min="0" step="50" />
+              </label>
+              <label>
+                <span>Einmalanlage</span>
+                <input id="lumpSum" type="number" min="0" step="100" />
+              </label>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <p class="section-label">Portfolio-Modus</p>
+                <h2>Arbeitsmodus waehlen</h2>
+              </div>
+            </div>
+
+            <div class="toggle-card">
+              <label class="toggle-row">
+                <span>
+                  <strong>Reines Investment Portfolio aktiv</strong>
+                  <small>
+                    Bei Aktivierung wird die Investment-Variante fuer die
+                    Auswertung und Depotzusammensetzung verwendet.
+                  </small>
+                </span>
+                <input id="investmentMode" type="checkbox" />
+              </label>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <p class="section-label">Bucket-Allokation</p>
+                <h2>Standard-Bucket-Verteilung aus dem Excel-Mandantenblatt</h2>
+              </div>
+            </div>
+            <div id="bucketInputs" class="bucket-grid"></div>
+            <div id="bucketMessages" class="message-stack"></div>
+          </div>
+        </section>
+
+        <section class="tab-panel" id="tab-allokation">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <p class="section-label">Standard-Allokation</p>
+                <h2>Automatische Positionsverteilung nach Bucket-Logik</h2>
+              </div>
+            </div>
+            <div id="standardSections" class="section-stack"></div>
+          </div>
+        </section>
+
+        <section class="tab-panel" id="tab-investment">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <p class="section-label">Reines Investment Portfolio</p>
+                <h2>Langfrist-Modell mit Liquiditaet, Core und Satellit</h2>
+              </div>
+            </div>
+
+            <div class="investment-allocation">
+              <div id="investmentAllocationSummary" class="mini-summary"></div>
+              <div class="investment-input-grid" id="investmentAllocationInputs"></div>
+              <div id="investmentMessages" class="message-stack"></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div id="investmentSections" class="section-stack"></div>
+          </div>
+        </section>
+
+        <section class="tab-panel" id="tab-depot">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <p class="section-label">Depotzusammensetzung</p>
+                <h2>Assetklassen-Auswertung auf Basis des aktiven Portfolios</h2>
+              </div>
+            </div>
+            <div id="depotInfo" class="message-stack"></div>
+            <div class="depot-layout">
+              <div class="table-card">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Assetklasse</th>
+                      <th>Monatl. Euro</th>
+                      <th>Anteil %</th>
+                      <th>Einmal Euro</th>
+                      <th>Anteil %</th>
+                    </tr>
+                  </thead>
+                  <tbody id="assetTableBody"></tbody>
+                </table>
+              </div>
+              <div class="chart-card">
+                <h3>Assetklassen-Verteilung</h3>
+                <canvas id="assetChart" width="360" height="360"></canvas>
+              </div>
+            </div>
+
+            <div class="table-card">
+              <h3>Fondszuordnung</h3>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Fonds</th>
+                    <th>Assetklasse</th>
+                    <th>Monatl. Euro</th>
+                    <th>Einmal Euro</th>
+                  </tr>
+                </thead>
+                <tbody id="fundBreakdownBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
